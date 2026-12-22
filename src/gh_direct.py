@@ -2,7 +2,7 @@ import asyncio
 import csv
 import re
 from collections import defaultdict
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import httpx
@@ -116,14 +116,22 @@ def append_monthly_rows(rows_by_month: dict[str, list[list]]) -> int:
 
 async def fetch_direct_acquisitions(
     client: httpx.AsyncClient,
+    date_start: str,
+    date_end: str,
     page_index: int = 0,
     page_size: int = PAGE_SIZE,
     show_ongoing: bool = False,
 ) -> list[dict]:
     payload = {
         "pageSize": page_size,
-        "pageIndex": page_index,
         "showOngoingDa": show_ongoing,
+        "cookieContext": None,
+        "pageIndex": page_index,
+        "sysDirectAcquisitionStateId": None,
+        "finalizationDateStart": date_start,
+        "finalizationDateEnd": date_end,
+        "publicationDateStart": None,
+        "publicationDateEnd": None,
     }
     try:
         resp = await client.post(API_URL, json=payload, headers=HEADERS, timeout=30.0)
@@ -147,10 +155,25 @@ async def run():
     total_scanned = 0
     new_count = 0
 
+    now_utc = datetime.now(timezone.utc)
+    windows = []
+    # Ultimele 24h împărțite în 4 ferestre de câte 6 ore (evită limita SEAP de 2000)
+    for h_back in range(24, 0, -6):
+        w_start = (now_utc - timedelta(hours=h_back)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+        w_end = (now_utc - timedelta(hours=h_back - 6)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+        windows.append((w_start, w_end))
+
     async with httpx.AsyncClient(verify=True) as client:
-        for page_idx in range(MAX_PAGES):
+        for w_start, w_end in windows:
+          print(f"[DirectAcq] Fereastră: {w_start} -> {w_end}")
+          for page_idx in range(MAX_PAGES):
             items = await fetch_direct_acquisitions(
-                client, page_index=page_idx, page_size=PAGE_SIZE, show_ongoing=False
+                client,
+                date_start=w_start,
+                date_end=w_end,
+                page_index=page_idx,
+                page_size=PAGE_SIZE,
+                show_ongoing=False,
             )
             if not items:
                 break
