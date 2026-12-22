@@ -9,11 +9,22 @@ OUTPUT_DIR = ROOT_DIR / "docs"
 SITE_TITLE = "SEAP Radar — Oportunități Publice Active"
 
 
+def is_active_deadline(raw: str | None) -> bool:
+    if not raw or raw.strip() in ("", "N/A"):
+        return True
+    try:
+        dt = datetime.fromisoformat(raw.strip().replace("Z", "+00:00"))
+        now = datetime.now(dt.tzinfo) if dt.tzinfo else datetime.now()
+        return dt >= now
+    except ValueError:
+        return True
+
+
 def load_rows() -> list[dict]:
     if not CSV_FILE.is_file():
         return []
     with CSV_FILE.open(mode="r", newline="", encoding="utf-8-sig") as f:
-        rows = list(csv.DictReader(f))
+        rows = [r for r in csv.DictReader(f) if is_active_deadline(r.get("Termen Limita"))]
     # Cele mai recent extrase apar primele
     rows.sort(key=lambda r: r.get("Data Extragerii") or "", reverse=True)
     return rows
