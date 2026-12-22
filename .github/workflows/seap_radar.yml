@@ -10,6 +10,7 @@ on:
       - main
     paths:
       - "src/profiles.py"
+      - "src/build_site.py"
 
 permissions:
   contents: write
@@ -36,15 +37,20 @@ jobs:
         run: |
           python gh_seap.py
 
-      - name: Commit and push updated CSV
+      - name: Build static site
+        working-directory: src
+        run: |
+          python build_site.py
+
+      - name: Commit and push updated CSV and site
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add oportunitati_deschise.csv
+          git add oportunitati_deschise.csv docs/index.html
           if ! git diff --staged --quiet; then
-            git commit -m "Auto-update SEAP AdvNotice $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git commit -m "Auto-update SEAP AdvNotice & Pages $(date -u +'%Y-%m-%d %H:%M UTC')"
             git pull --rebase origin main
             git push origin main
           else
-            echo "Nicio oportunitate nouă."
+            echo "Nicio modificare."
           fi
