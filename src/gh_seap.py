@@ -102,7 +102,7 @@ async def run():
         authority = item.get("contractingAuthorityName") or item.get("contractingAuthority") or ""
         val = item.get("estimatedValueRon") or item.get("estimatedValue") or 0
         deadline = item.get("submissionDeadline") or item.get("tenderReceiptDeadline") or "N/A"
-        link = f"https://e-licitatie.ro/pub/adv-notices/view/{adv_id}"
+        link = f"https://e-licitatie.ro/pub/notices/adv-notices/view/{adv_id}"
         now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
         new_rows.append([

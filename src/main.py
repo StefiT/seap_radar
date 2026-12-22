@@ -98,7 +98,7 @@ async def main():
                     cpv = item.get("cpvCodeName") or item.get("cpvCode") or "N/A"
                     val = item.get("estimatedValueRon") or item.get("estimatedValue") or 0
                     deadline = item.get("submissionDeadline") or item.get("tenderReceiptDeadline") or "N/A"
-                    link = f"https://e-licitatie.ro/pub/adv-notices/view/{adv_id}"
+                    link = f"https://e-licitatie.ro/pub/notices/adv-notices/view/{adv_id}"
                     now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
                     save_to_csv([
