@@ -1,0 +1,50 @@
+name: SEAP Radar AdvNotice
+
+on:
+  schedule:
+    # 07:00, 12:00, 17:00 UTC = 09:00, 14:00, 19:00 EET
+    - cron: "0 7,12,17 * * *"
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "src/profiles.py"
+
+permissions:
+  contents: write
+
+jobs:
+  scan-seap:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          pip install httpx
+
+      - name: Run SEAP AdvNotice scanner
+        working-directory: src
+        run: |
+          python gh_seap.py
+
+      - name: Commit and push updated CSV
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add oportunitati_deschise.csv
+          if ! git diff --staged --quiet; then
+            git commit -m "Auto-update SEAP AdvNotice $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git pull --rebase origin main
+            git push origin main
+          else
+            echo "Nicio oportunitate nouă."
+          fi
