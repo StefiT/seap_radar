@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEAP Radar — Oportunități Publice Active</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+    <header class="bg-white border-b border-slate-200">
+        <div class="max-w-5xl mx-auto px-4 py-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+                <h1 class="text-2xl font-extrabold text-slate-900">SEAP Radar — Oportunități Publice Active</h1>
+                <p class="text-sm text-slate-500">Monitorizare automată a anunțurilor de publicitate (AdvNotice) din platforma SEAP / e-licitatie.ro.</p>
+            </div>
+            <div class="text-left sm:text-right text-xs text-slate-500">
+                <div><strong class="text-slate-800">1</strong> oportunități în listă</div>
+                <div>Actualizat: 22.12.2026 15:59</div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl w-full mx-auto px-4 py-6 flex-1">
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-6 flex flex-col sm:flex-row gap-3">
+            <input id="searchInput" type="text" placeholder="Caută după cuvânt cheie, autoritate, CPV sau ID anunț..."
+                   class="flex-1 px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <select id="profileFilter" class="px-3.5 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="">Toate profilurile</option>
+                <option value="PANOURI_ELECTRICE">Panouri Electrice</option>
+            </select>
+        </div>
+
+        <div id="cardsContainer" class="space-y-4">
+            
+            <article class="notice-card bg-white rounded-xl shadow-sm border border-slate-200 p-5 hover:border-blue-300 transition"
+                     data-search="adv1561663 amplasare panouri fotovoltaice pentru producerea energiei electrice in scop de autoconsum la smg isaccea, apartinand sntgn transgaz sa ro13068733 societatea nationala de transport gaze naturale transgaz sa 09331200-0 - module solare fotovoltaice (rev.2) panouri_electrice" data-profiles="PANOURI_ELECTRICE">
+                <div class="flex flex-wrap items-start justify-between gap-3 mb-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-bold tracking-wide text-slate-600 bg-slate-100 px-2 py-0.5 rounded">ADV1561663</span>
+                        <span class="px-2 py-0.5 text-xs font-semibold rounded bg-blue-50 text-blue-700 border border-blue-200">PANOURI ELECTRICE</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs text-slate-400 block">Valoare estimată</span>
+                        <span class="text-base font-extrabold text-emerald-700">196 334,10 RON</span>
+                    </div>
+                </div>
+
+                <h2 class="text-base font-bold text-slate-900 leading-snug mb-2">Amplasare panouri fotovoltaice pentru producerea energiei electrice in scop de autoconsum la SMG Isaccea, apartinand SNTGN Transgaz SA</h2>
+
+                <div class="text-sm text-slate-600 space-y-1 mb-4">
+                    <p><strong class="text-slate-700">Autoritate:</strong> RO13068733 Societatea Nationala de Transport Gaze Naturale TRANSGAZ SA</p>
+                    <p><strong class="text-slate-700">CPV:</strong> 09331200-0 - Module solare fotovoltaice (Rev.2)</p>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap gap-4 text-xs text-slate-500">
+                        <span><strong class="text-slate-700">Termen limită:</strong> 2026-12-30 14:00</span>
+                        <span><strong class="text-slate-700">Identificat:</strong> 2026-12-22 15:52</span>
+                    </div>
+                    <a href="https://e-licitatie.ro/pub/adv-notices/view/100752294" target="_blank" rel="noopener noreferrer"
+                       class="inline-block px-3.5 py-1.5 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">
+                        Vezi în SEAP →
+                    </a>
+                </div>
+            </article>
+        
+        </div>
+        <p id="noResults" class="hidden text-center text-slate-500 py-8">Niciun anunț nu corespunde filtrelor selectate.</p>
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 mt-10">
+        <div class="max-w-5xl mx-auto px-4 py-5 text-xs text-slate-500">
+            Date preluate automat din sursa publică oficială SEAP (e-licitatie.ro). Verificați întotdeauna documentația completă și termenele-limită direct pe portal înainte de ofertare.
+        </div>
+    </footer>
+
+    <script>
+        const searchInput = document.getElementById('searchInput');
+        const profileFilter = document.getElementById('profileFilter');
+        const cards = document.querySelectorAll('.notice-card');
+        const noResults = document.getElementById('noResults');
+
+        function applyFilters() {
+            const query = searchInput.value.toLowerCase().trim();
+            const prof = profileFilter.value;
+            let visible = 0;
+
+            cards.forEach(card => {
+                const matchesText = !query || card.dataset.search.includes(query);
+                const matchesProfile = !prof || card.dataset.profiles.split('+').includes(prof);
+                const show = matchesText && matchesProfile;
+                card.style.display = show ? '' : 'none';
+                if (show) visible++;
+            });
+
+            noResults.classList.toggle('hidden', visible > 0 || cards.length === 0);
+        }
+
+        searchInput.addEventListener('input', applyFilters);
+        profileFilter.addEventListener('change', applyFilters);
+    </script>
+</body>
+</html>
